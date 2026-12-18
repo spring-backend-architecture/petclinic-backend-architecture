@@ -1,11 +1,20 @@
-name: Java CI with Docker
+name: Auth Server CI
 
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - 'petclinic-auth-server/**'
+      - '.github/workflows/auth-server.yml'
   pull_request:
     branches: [ "main" ]
+    paths:
+      - 'petclinic-auth-server/**'
+      - '.github/workflows/auth-server.yml'
   workflow_dispatch:
+
+env:
+  SERVICE: auth-server
 
 jobs:
   build:
@@ -23,34 +32,37 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: petclinic-auth-server/pom.xml
 
       - name: Build and test
+        working-directory: petclinic-auth-server
         run: mvn -B verify
 
       - name: Upload JAR
         uses: actions/upload-artifact@v7
         with:
-          name: application-jar
-          path: target/*.jar
+          name: auth-server-jar
+          path: petclinic-auth-server/target/*.jar
 
       - name: Build the Docker image
-        run: docker build --tag ghcr.io/${GITHUB_REPOSITORY,,}:latest .
+        run: docker build --tag ghcr.io/${GITHUB_REPOSITORY,,}/$SERVICE:latest petclinic-auth-server
 
       - name: Smoke test
         run: |
           docker network create ci
           docker run -d --name db --network ci -e POSTGRES_PASSWORD=secret postgres:19
           timeout 60 bash -c 'until docker exec db pg_isready -h localhost; do sleep 1; done'
-          docker run -d --name app --network ci -p 8090:8090 \
+          docker run -d --name app --network ci -p 9000:9000 \
             -e SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/postgres \
             -e SPRING_DATASOURCE_USERNAME=postgres \
             -e SPRING_DATASOURCE_PASSWORD=secret \
             -e MANAGEMENT_TRACING_SAMPLING_PROBABILITY=0 \
-            ghcr.io/${GITHUB_REPOSITORY,,}:latest
-          curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8090/actuator/health
-          code=$(curl -s -o /dev/null -w '%{http_code}' \
-            http://localhost:8090/api/1/owners/00000000-0000-0000-0000-000000000001)
-          test "$code" = "401"
+            -e GG_JTE_DEVELOPMENT_MODE=false \
+            -e GG_JTE_USE_PRECOMPILED_TEMPLATES=true \
+            ghcr.io/${GITHUB_REPOSITORY,,}/$SERVICE:latest
+          curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://localhost:9000/actuator/health
+          curl --fail http://localhost:9000/oauth2/jwks | grep '"keys"'
+          curl --fail http://localhost:9000/login
 
       - name: Show application logs
         if: failure()
@@ -60,4 +72,4 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker push ghcr.io/${GITHUB_REPOSITORY,,}:latest
+          docker push ghcr.io/${GITHUB_REPOSITORY,,}/$SERVICE:latest
