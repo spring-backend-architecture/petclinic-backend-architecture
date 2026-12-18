@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: petclinic-resource-server
+
+  aop:
+    proxy-target-class: false
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9000/oauth2/jwks
+          issuer-uri: http://localhost:9000
+
+  web:
+    locale: en
+    locale-resolver: fixed
+
+  mvc:
+    problemdetails:
+      enabled: true
+    apiversion:
+      supported: "1"
+      use:
+        path-segment: 1
+
+server:
+  port: 8090
+
+logging:
+  exception-conversion-word: "%wEx{full, org.apache, jakarta.servlet, org.springframework.web, org.springframework.aop, org.springframework.cglib, java.lang.reflect, jdk.internal}"
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+

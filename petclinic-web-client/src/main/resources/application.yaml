@@ -1,0 +1,52 @@
+gg:
+  jte:
+    development-mode: true
+
+spring:
+  application:
+    name: petclinic-web-client
+
+  security:
+    oauth2:
+
+      client:
+        registration:
+          login-client:
+            client-id: "client"
+            client-secret: "secret"
+            authorization-grant-type: authorization_code
+            redirect-uri: "http://localhost:8080/login/oauth2/code/login-client"
+            scope: openid
+
+        provider:
+          login-client:
+            issuer-uri: "http://localhost:9000"
+
+resource-server:
+  base-url: http://localhost:8090
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.springframework.web.client: INFO
+
+
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        name: CLIENT-SESSION
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info

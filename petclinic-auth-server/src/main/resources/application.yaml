@@ -1,0 +1,35 @@
+gg:
+  jte:
+    development-mode: true
+spring:
+  application:
+    name: petclinic-auth-server
+
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: http://localhost:9000
+
+server:
+  port: 9000
+
+  servlet:
+    session:
+      cookie:
+        name: AUTH_SERVER_SESSION
+
+app:
+  client-url: http://localhost:8080
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info
