@@ -1,1 +1,7 @@
-
+services:
+  auth-server:
+    build: ./petclinic-auth-server
+  resource-server:
+    build: ./petclinic-resource-server
+  web-client:
+    build: ./petclinic-web-client
