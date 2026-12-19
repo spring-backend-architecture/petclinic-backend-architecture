@@ -4,14 +4,14 @@ on:
   push:
     branches: [ "main" ]
     paths:
-      - 'docker-compose.yml'
+      - 'docker-compose*.yml'
       - 'docker/**'
       - 'petclinic-*/**'
       - '.github/workflows/compose.yml'
   pull_request:
     branches: [ "main" ]
     paths:
-      - 'docker-compose.yml'
+      - 'docker-compose*.yml'
       - 'docker/**'
       - 'petclinic-*/**'
       - '.github/workflows/compose.yml'
@@ -20,6 +20,8 @@ on:
 jobs:
   compose:
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.build.yml
 
     steps:
       - uses: actions/checkout@v7
