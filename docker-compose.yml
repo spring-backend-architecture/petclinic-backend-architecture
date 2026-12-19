@@ -13,7 +13,7 @@ services:
       retries: 20
 
   auth-server:
-    image: ghcr.io/dmitrii-russu/petclinic-backend-architecture/auth-server:latest
+    image: ghcr.io/spring-backend-architecture/petclinic-backend-architecture/auth-server:latest
     ports:
       - "9000:9000"
     depends_on:
@@ -42,7 +42,7 @@ services:
       start_period: 20s
 
   resource-server:
-    image: ghcr.io/dmitrii-russu/petclinic-backend-architecture/resource-server:latest
+    image: ghcr.io/spring-backend-architecture/petclinic-backend-architecture/resource-server:latest
     ports:
       - "8090:8090"
     depends_on:
@@ -72,7 +72,7 @@ services:
       start_period: 20s
 
   web-client:
-    image: ghcr.io/dmitrii-russu/petclinic-backend-architecture/web-client:latest
+    image: ghcr.io/spring-backend-architecture/petclinic-backend-architecture/web-client:latest
     ports:
       - "8080:8080"
     depends_on:
