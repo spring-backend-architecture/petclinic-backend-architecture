@@ -1,4 +1,4 @@
-package dev.dmitriirussu.petclinic.resource.presentation.request;
+package dev.dmitriirussu.petclinic.resource.infrastructure.model;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -6,7 +6,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.*;
 
-public record PetRequest(
+public record PetWriteModel(
 
         @JsonIgnore
         Integer id,
@@ -26,11 +26,11 @@ public record PetRequest(
         @NotBlank
         String type
 ) {
-        public PetRequest withOwnerId(UUID ownerId) {
-                return new PetRequest(id, ownerId, name, birthDate, type);
+        public PetWriteModel withOwnerId(UUID ownerId) {
+                return new PetWriteModel(id, ownerId, name, birthDate, type);
         }
 
-        public PetRequest withPetIdAndOwnerId(Integer id, UUID ownerId) {
-                return new PetRequest(id, ownerId, name, birthDate, type);
+        public PetWriteModel withPetIdAndOwnerId(Integer id, UUID ownerId) {
+                return new PetWriteModel(id, ownerId, name, birthDate, type);
         }
 }

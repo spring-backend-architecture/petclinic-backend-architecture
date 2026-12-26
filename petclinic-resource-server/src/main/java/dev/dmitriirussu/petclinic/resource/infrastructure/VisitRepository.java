@@ -1,7 +1,7 @@
 package dev.dmitriirussu.petclinic.resource.infrastructure;
 
+import dev.dmitriirussu.petclinic.resource.infrastructure.model.VisitWriteModel;
 import dev.dmitriirussu.petclinic.resource.infrastructure.support.SqlLoader;
-import dev.dmitriirussu.petclinic.resource.presentation.request.VisitRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -21,8 +21,8 @@ public class VisitRepository {
 
     private final JdbcClient jdbc;
 
-    public boolean create(VisitRequest request) {
-        return jdbc.sql(CREATE).paramSource(request).update() == 1;
+    public boolean create(VisitWriteModel model) {
+        return jdbc.sql(CREATE).paramSource(model).update() == 1;
     }
 
     public Optional<String> findCreateForm(UUID ownerId, Integer petId) {

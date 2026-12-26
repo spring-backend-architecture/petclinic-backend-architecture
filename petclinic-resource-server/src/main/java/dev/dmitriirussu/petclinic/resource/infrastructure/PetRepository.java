@@ -1,7 +1,7 @@
 package dev.dmitriirussu.petclinic.resource.infrastructure;
 
+import dev.dmitriirussu.petclinic.resource.infrastructure.model.PetWriteModel;
 import dev.dmitriirussu.petclinic.resource.infrastructure.support.SqlLoader;
-import dev.dmitriirussu.petclinic.resource.presentation.request.PetRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -27,12 +27,12 @@ public class PetRepository {
 
     private final JdbcClient jdbc;
 
-    public boolean create(PetRequest request) {
-        return jdbc.sql(CREATE).paramSource(request).update() == 1;
+    public boolean create(PetWriteModel model) {
+        return jdbc.sql(CREATE).paramSource(model).update() == 1;
     }
 
-    public boolean update(PetRequest request) {
-        return jdbc.sql(UPDATE).paramSource(request).update() == 1;
+    public boolean update(PetWriteModel model) {
+        return jdbc.sql(UPDATE).paramSource(model).update() == 1;
     }
 
     public Optional<String> findCreateForm(UUID ownerId) {

@@ -14,23 +14,23 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class VetRepository {
 
-    private static final String FIND_ALL =
-            SqlLoader.load("sql/query/form/vet-find-all.sql");
-
     private static final String FIND_BY_ID =
             SqlLoader.load("sql/query/form/vet-find-by-id.sql");
+
+    private static final String FIND_ALL =
+            SqlLoader.load("sql/query/form/vet-find-all.sql");
 
     private static final String SLOTS_SQL =
             SqlLoader.load("sql/query/form/vet-busy-slots.sql");
 
     private final JdbcClient jdbc;
 
-    public String findAll() {
-        return jdbc.sql(FIND_ALL).query(String.class).single();
-    }
-
     public Optional<String> findById(Integer id) {
         return jdbc.sql(FIND_BY_ID).param(id).query(String.class).optional();
+    }
+
+    public String findAll() {
+        return jdbc.sql(FIND_ALL).query(String.class).single();
     }
 
     public String findSlots(Integer vetId, LocalDate date, LocalDateTime now) {

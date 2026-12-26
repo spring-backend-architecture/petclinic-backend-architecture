@@ -1,6 +1,6 @@
 package dev.dmitriirussu.petclinic.resource;
 
-import dev.dmitriirussu.petclinic.resource.presentation.request.VisitRequest;
+import dev.dmitriirussu.petclinic.resource.infrastructure.model.VisitWriteModel;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,7 +25,7 @@ class VisitRequestTest {
             "2099-01-01T10:00:05, false"
     })
     void acceptsOnlyBookableSlots(LocalDateTime startsAt, boolean valid) {
-        var request = new VisitRequest(1, null, 1, startsAt, "checkup");
+        var request = new VisitWriteModel(1, null, 1, startsAt, "checkup");
 
         assertEquals(valid, validator.validate(request).isEmpty());
     }

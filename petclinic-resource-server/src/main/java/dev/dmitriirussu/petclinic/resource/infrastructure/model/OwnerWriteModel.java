@@ -1,4 +1,4 @@
-package dev.dmitriirussu.petclinic.resource.presentation.request;
+package dev.dmitriirussu.petclinic.resource.infrastructure.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.NotBlank;
@@ -7,9 +7,8 @@ import jakarta.validation.constraints.Size;
 
 import java.util.UUID;
 
-public record OwnerRequest(
+public record OwnerWriteModel(
         @JsonIgnore
-        //@Schema(hidden = true) - Скрыть из OpenAPI (если springdoc)
         UUID id,
 
         @NotBlank
@@ -35,7 +34,9 @@ public record OwnerRequest(
         @Pattern(regexp = "\\+?[0-9 ()-]+")
         String telephone
 ) {
-        public OwnerRequest withId(UUID id) {
-                return new OwnerRequest(id, firstName, lastName, street, city, telephone);
+        public OwnerWriteModel withId(UUID id) {
+                return new OwnerWriteModel(
+                        id, firstName, lastName, street, city, telephone
+                );
         }
 }

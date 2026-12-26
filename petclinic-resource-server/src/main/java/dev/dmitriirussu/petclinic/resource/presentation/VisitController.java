@@ -1,7 +1,7 @@
 package dev.dmitriirussu.petclinic.resource.presentation;
 
 import dev.dmitriirussu.petclinic.resource.infrastructure.VisitRepository;
-import dev.dmitriirussu.petclinic.resource.presentation.request.VisitRequest;
+import dev.dmitriirussu.petclinic.resource.infrastructure.model.VisitWriteModel;
 import dev.dmitriirussu.petclinic.resource.presentation.support.AdminOrSelf;
 import dev.dmitriirussu.petclinic.resource.presentation.exception.NotFound;
 import dev.dmitriirussu.petclinic.resource.presentation.support.OwnerId;
@@ -33,12 +33,12 @@ class VisitController {
     public void createVisit(
             @OwnerId UUID ownerId,
             @PathVariable Integer petId,
-            @Valid @RequestBody VisitRequest request
+            @Valid @RequestBody VisitWriteModel model
     ) {
-        requireFound(visitRepository.create(request.withPetIdAndOwnerId(petId, ownerId)));
+        requireFound(visitRepository.create(model.withPetIdAndOwnerId(petId, ownerId)));
         log.info(
                 "event=visit_booked ownerId={} petId={} vetId={} startsAt={}",
-                ownerId, petId, request.vetId(), request.startsAt()
+                ownerId, petId, model.vetId(), model.startsAt()
         );
     }
 

@@ -1,7 +1,7 @@
 package dev.dmitriirussu.petclinic.resource.presentation;
 
 import dev.dmitriirussu.petclinic.resource.infrastructure.PetRepository;
-import dev.dmitriirussu.petclinic.resource.presentation.request.PetRequest;
+import dev.dmitriirussu.petclinic.resource.infrastructure.model.PetWriteModel;
 import dev.dmitriirussu.petclinic.resource.presentation.support.AdminOrSelf;
 import dev.dmitriirussu.petclinic.resource.presentation.exception.NotFound;
 import dev.dmitriirussu.petclinic.resource.presentation.support.OwnerId;
@@ -32,9 +32,9 @@ class PetController {
     @PostMapping
     public void createPet(
             @OwnerId UUID ownerId,
-            @Valid @RequestBody PetRequest request
+            @Valid @RequestBody PetWriteModel model
     ) {
-        requireFound(petRepository.create(request.withOwnerId(ownerId)));
+        requireFound(petRepository.create(model.withOwnerId(ownerId)));
         log.info("event=pet_created ownerId={}", ownerId);
     }
 
@@ -44,9 +44,9 @@ class PetController {
     public void updatePet(
             @OwnerId UUID ownerId,
             @PathVariable Integer petId,
-            @Valid @RequestBody PetRequest request
+            @Valid @RequestBody PetWriteModel model
     ) {
-        requireFound(petRepository.update(request.withPetIdAndOwnerId(petId, ownerId)));
+        requireFound(petRepository.update(model.withPetIdAndOwnerId(petId, ownerId)));
         log.info("event=pet_updated ownerId={} petId={}", ownerId, petId);
     }
 

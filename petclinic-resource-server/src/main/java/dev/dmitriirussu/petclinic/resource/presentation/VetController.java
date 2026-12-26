@@ -19,14 +19,14 @@ import java.time.LocalDateTime;
 class VetController {
     private final VetRepository vetRepository;
 
-    @GetMapping
-    public String findAll() {
-        return vetRepository.findAll();
-    }
-
     @GetMapping("/{vetId}")
     public String findById(@PathVariable Integer vetId) {
         return vetRepository.findById(vetId).orElseThrow(NotFound::notFound);
+    }
+
+    @GetMapping
+    public String findAll() {
+        return vetRepository.findAll();
     }
 
     @GetMapping("/{vetId}/slots")

@@ -1,7 +1,7 @@
 package dev.dmitriirussu.petclinic.resource.presentation;
 
 import dev.dmitriirussu.petclinic.resource.infrastructure.OwnerRepository;
-import dev.dmitriirussu.petclinic.resource.presentation.request.OwnerRequest;
+import dev.dmitriirussu.petclinic.resource.infrastructure.model.OwnerWriteModel;
 import dev.dmitriirussu.petclinic.resource.presentation.support.AdminOrSelf;
 import dev.dmitriirussu.petclinic.resource.presentation.exception.NotFound;
 import dev.dmitriirussu.petclinic.resource.presentation.support.OwnerId;
@@ -30,16 +30,31 @@ import static dev.dmitriirussu.petclinic.resource.presentation.exception.NotFoun
 class OwnerController {
     private final OwnerRepository ownerRepository;
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createOwner(
+            @OwnerId UUID ownerId,
+            @Valid @RequestBody OwnerWriteModel model
+    ) {
+        ownerRepository.create(model.withId(ownerId));
+        log.info("event=owner_created ownerId={}", ownerId);
+    }
+
+    @AdminOrSelf
+    @PutMapping("/{ownerId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateOwner(
+            @OwnerId UUID ownerId,
+            @Valid @RequestBody OwnerWriteModel model
+    ) {
+        requireFound(ownerRepository.update(model.withId(ownerId)));
+        log.info("event=owner_updated ownerId={}", ownerId);
+    }
+
     @AdminOrSelf
     @GetMapping("/{ownerId}")
     public String findById(@OwnerId UUID ownerId) {
         return ownerRepository.findById(ownerId).orElseThrow(NotFound::notFound);
-    }
-
-    @AdminOrSelf
-    @GetMapping("/{ownerId}/edit")
-    public String findEditForm(@OwnerId UUID ownerId) {
-        return ownerRepository.findEditForm(ownerId).orElseThrow(NotFound::notFound);
     }
 
     @GetMapping("/search")
@@ -51,24 +66,9 @@ class OwnerController {
         return ownerRepository.search(lastNamePrefix, PageRequest.of(page - 1, 5));
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public void createOwner(
-            @OwnerId UUID ownerId,
-            @Valid @RequestBody OwnerRequest request
-    ) {
-        ownerRepository.create(request.withId(ownerId));
-        log.info("event=owner_created ownerId={}", ownerId);
-    }
-
     @AdminOrSelf
-    @PutMapping("/{ownerId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateOwner(
-            @OwnerId UUID ownerId,
-            @Valid @RequestBody OwnerRequest request
-    ) {
-        requireFound(ownerRepository.update(request.withId(ownerId)));
-        log.info("event=owner_updated ownerId={}", ownerId);
+    @GetMapping("/{ownerId}/edit")
+    public String findEditForm(@OwnerId UUID ownerId) {
+        return ownerRepository.findEditForm(ownerId).orElseThrow(NotFound::notFound);
     }
 }

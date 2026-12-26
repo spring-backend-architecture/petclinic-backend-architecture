@@ -1,7 +1,7 @@
 package dev.dmitriirussu.petclinic.resource.infrastructure;
 
+import dev.dmitriirussu.petclinic.resource.infrastructure.model.OwnerWriteModel;
 import dev.dmitriirussu.petclinic.resource.infrastructure.support.SqlLoader;
-import dev.dmitriirussu.petclinic.resource.presentation.request.OwnerRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -31,20 +31,16 @@ public class OwnerRepository {
 
     private final JdbcClient jdbc;
 
+    public void create(OwnerWriteModel model) {
+        jdbc.sql(CREATE).paramSource(model).update();
+    }
+
+    public boolean update(OwnerWriteModel model) {
+        return jdbc.sql(UPDATE).paramSource(model).update() == 1;
+    }
+
     public Optional<String> findById(UUID id) {
         return jdbc.sql(DETAILS).param(id).query(String.class).optional();
-    }
-
-    public Optional<String> findEditForm(UUID id) {
-        return jdbc.sql(EDIT_FORM).param(id).query(String.class).optional();
-    }
-
-    public void create(OwnerRequest request) {
-        jdbc.sql(CREATE).paramSource(request).update();
-    }
-
-    public boolean update(OwnerRequest request) {
-        return jdbc.sql(UPDATE).paramSource(request).update() == 1;
     }
 
     public String search(String lastNamePrefix, Pageable pageable) {
@@ -55,5 +51,9 @@ public class OwnerRepository {
                 .param("pageNumber", pageable.getPageNumber())
                 .query(String.class)
                 .single();
+    }
+
+    public Optional<String> findEditForm(UUID id) {
+        return jdbc.sql(EDIT_FORM).param(id).query(String.class).optional();
     }
 }
