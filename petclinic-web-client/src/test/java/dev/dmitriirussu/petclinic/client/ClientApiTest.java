@@ -4,13 +4,16 @@ import dev.dmitriirussu.petclinic.client.infrastructure.OwnerClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.PetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VisitClient;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerRequest;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetRequest;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerWriteModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetWriteModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitWriteModel;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
@@ -20,20 +23,14 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.springframework.http.HttpMethod.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
-
-import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetView;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-
-import static org.assertj.core.api.Assertions.tuple;
 
 // The contract with the resource server: method, URL and JSON
 class ClientApiTest {
@@ -57,25 +54,25 @@ class ClientApiTest {
     }
 
     static Stream<Arguments> calls() {
-        var owner = new OwnerRequest("John", "Doe", "Main St. 1", "Madison", "0000000099");
-        var pet = new PetRequest("Rex", LocalDate.of(2020, 1, 1), "dog");
-        var visit = new VisitRequest(1, LocalDateTime.of(2030, 1, 1, 10, 0), "checkup");
+        var owner = new OwnerWriteModel("John", "Doe", "Main St. 1", "Madison", "0000000099");
+        var pet = new PetWriteModel("Rex", LocalDate.of(2020, 1, 1), "dog");
+        var visit = new VisitWriteModel(1, LocalDateTime.of(2030, 1, 1, 10, 0), "checkup");
         var date = LocalDate.of(2030, 1, 1);
 
         return Stream.of(
                 call(GET, OWNER, r -> new OwnerClient(r).find(ID)),
-                call(GET, OWNER + "/edit", r -> new OwnerClient(r).findEditView(ID)),
+                call(GET, OWNER + "/edit", r -> new OwnerClient(r).findEditModel(ID)),
                 call(GET, OWNERS + "/search?lastNamePrefix=dav&page=2", r -> new OwnerClient(r).search("dav", 2)),
                 call(GET, OWNERS + "/search?page=1", r -> new OwnerClient(r).search("", 1)),
                 call(POST, OWNERS, r -> new OwnerClient(r).create(owner)),
                 call(PUT, OWNER, r -> new OwnerClient(r).update(ID, owner)),
 
-                call(GET, OWNER + "/pets/new", r -> new PetClient(r).findCreateView(ID)),
-                call(GET, OWNER + "/pets/1/edit", r -> new PetClient(r).findEditView(ID, 1)),
+                call(GET, OWNER + "/pets/new", r -> new PetClient(r).findCreateModel(ID)),
+                call(GET, OWNER + "/pets/1/edit", r -> new PetClient(r).findEditModel(ID, 1)),
                 call(POST, OWNER + "/pets", r -> new PetClient(r).create(ID, pet)),
                 call(PUT, OWNER + "/pets/1", r -> new PetClient(r).update(ID, 1, pet)),
 
-                call(GET, OWNER + "/pets/1/visits/new", r -> new VisitClient(r).findCreateView(ID, 1)),
+                call(GET, OWNER + "/pets/1/visits/new", r -> new VisitClient(r).findCreateModel(ID, 1)),
                 call(POST, OWNER + "/pets/1/visits", r -> new VisitClient(r).create(ID, 1, visit)),
 
                 call(GET, "/api/1/vets", r -> new VetClient(r).findAll()),
@@ -99,9 +96,9 @@ class ClientApiTest {
     }
 
     static Stream<Arguments> bodies() {
-        var owner = new OwnerRequest("John", "Doe", "Main St. 1", "Madison", "0000000099");
-        var pet = new PetRequest("Rex", LocalDate.of(2020, 1, 1), "dog");
-        var visit = new VisitRequest(1, LocalDateTime.of(2030, 1, 1, 10, 0), "checkup");
+        var owner = new OwnerWriteModel("John", "Doe", "Main St. 1", "Madison", "0000000099");
+        var pet = new PetWriteModel("Rex", LocalDate.of(2020, 1, 1), "dog");
+        var visit = new VisitWriteModel(1, LocalDateTime.of(2030, 1, 1, 10, 0), "checkup");
 
         var ownerJson = """
                 {"firstName": "John", "lastName": "Doe", "street": "Main St. 1",
@@ -154,14 +151,14 @@ class ClientApiTest {
 
     @Test
     void readsVisitForm() {
-        var view = new VisitClient(respondingWith("""
+        var createModel = new VisitClient(respondingWith("""
                 {"petId": 1, "petName": "Leo", "birthDate": "2020-01-01", "type": "cat",
                  "ownerId": "00000000-0000-0000-0000-000000000001",
                  "ownerFirstName": "George", "ownerLastName": "Franklin", "visits": []}
-                """)).findCreateView(ID, 1);
+                """)).findCreateModel(ID, 1); // CHANGED: method name
 
-        assertThat(view.petName()).isEqualTo("Leo");
-        assertThat(view.birthDate()).isEqualTo(LocalDate.of(2020, 1, 1));
+        assertThat(createModel.petName()).isEqualTo("Leo");
+        assertThat(createModel.birthDate()).isEqualTo(LocalDate.of(2020, 1, 1));
     }
 
     @Test
@@ -170,7 +167,7 @@ class ClientApiTest {
                 [{"id": 1, "firstName": "James", "lastName": "Carter", "specialty": "radiology"}]
                 """)).findAll();
 
-        assertThat(vets).containsExactly(new VetView(1, "James", "Carter", "radiology"));
+        assertThat(vets).containsExactly(new VetReadModel(1, "James", "Carter", "radiology"));
     }
 
     @Test

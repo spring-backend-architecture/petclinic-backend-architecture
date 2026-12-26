@@ -4,14 +4,20 @@ import dev.dmitriirussu.petclinic.client.infrastructure.OwnerClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.PetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VisitClient;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.OwnerEditView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.OwnerEditReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.PetCreateReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.PetEditReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.SlotCreateReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.VisitCreateReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerListReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.PetReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.VisitReadModel;
 import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.page.PageView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.*;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.pet.PetCreateView;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.pet.PetEditView;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetView;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.visit.SlotView;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.visit.VisitCreateView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerWriteModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetWriteModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitWriteModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +25,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -26,12 +33,12 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -41,6 +48,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
@@ -49,13 +57,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerRequest;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetRequest;
-import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitRequest;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-
-import static org.hamcrest.Matchers.containsString;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -82,22 +83,24 @@ class WebFlowTest {
 
     @BeforeEach
     void stubs() {
-        var visit = new VisitView(1, SLOT, "checkup", "James", "Carter");
-        var pet = new PetView(1, "Leo", BIRTH, "cat", List.of(visit));
-        var vet = new VetView(1, "James", "Carter", "radiology");
+        // CHANGED: model types and client method names
+        var visit = new VisitReadModel(1, SLOT, "checkup", "James", "Carter");
+        var pet = new PetReadModel(1, "Leo", BIRTH, "cat", List.of(visit));
+        var vet = new VetReadModel(1, "James", "Carter", "radiology");
 
-        when(owners.find(ID)).thenReturn(new OwnerView(
+        when(owners.find(ID)).thenReturn(new OwnerReadModel(
                 ID, "George", "Franklin", "Main St. 1", "Madison", "6085551023", List.of(pet)));
-        when(owners.findEditView(ID)).thenReturn(new OwnerEditView(
+        when(owners.findEditModel(ID)).thenReturn(new OwnerEditReadModel(
                 "George", "Franklin", "Main St. 1", "Madison", "6085551023"));
         when(owners.search(any(), anyInt())).thenReturn(page(listItem(ID), listItem(OTHER)));
-        when(pets.findCreateView(ID)).thenReturn(new PetCreateView("George", "Franklin", List.of("cat")));
-        when(pets.findEditView(ID, 1)).thenReturn(new PetEditView(
+        when(pets.findCreateModel(ID)).thenReturn(
+                new PetCreateReadModel("George", "Franklin", List.of("cat")));
+        when(pets.findEditModel(ID, 1)).thenReturn(new PetEditReadModel(
                 "Leo", BIRTH, "cat", "George", "Franklin", List.of("cat")));
         when(vets.findAll()).thenReturn(List.of(vet));
         when(vets.findById(1)).thenReturn(vet);
-        when(vets.findSlots(anyInt(), any())).thenReturn(List.of(new SlotView(SLOT, true)));
-        when(visits.findCreateView(ID, 1)).thenReturn(new VisitCreateView(
+        when(vets.findSlots(anyInt(), any())).thenReturn(List.of(new SlotCreateReadModel(SLOT, true)));
+        when(visits.findCreateModel(ID, 1)).thenReturn(new VisitCreateReadModel(
                 1, "Leo", BIRTH, "cat", ID, "George", "Franklin", List.of(visit)));
     }
 
@@ -182,7 +185,7 @@ class WebFlowTest {
                 .andExpect(redirectedUrl("/owners/me"))
                 .andExpect(flash().attribute("message", "Owner saved successfully"));
 
-        verify(owners).create(ownerRequest());
+        verify(owners).create(ownerWriteModel());
     }
 
     @Test
@@ -191,7 +194,7 @@ class WebFlowTest {
                 .andExpect(redirectedUrl("/owners/" + ID))
                 .andExpect(flash().attribute("message", "Owner updated successfully"));
 
-        verify(owners).update(ID, ownerRequest());
+        verify(owners).update(ID, ownerWriteModel());
     }
 
     @Test
@@ -200,7 +203,7 @@ class WebFlowTest {
                 .andExpect(redirectedUrl("/owners/" + ID))
                 .andExpect(flash().attribute("message", "Pet saved successfully"));
 
-        verify(pets).create(ID, new PetRequest("Leo", BIRTH, "cat"));
+        verify(pets).create(ID, new PetWriteModel("Leo", BIRTH, "cat")); // CHANGED
     }
 
     @Test
@@ -209,7 +212,7 @@ class WebFlowTest {
                 .andExpect(redirectedUrl("/owners/" + ID))
                 .andExpect(flash().attribute("message", "Pet updated successfully"));
 
-        verify(pets).update(ID, 1, new PetRequest("Leo", BIRTH, "cat"));
+        verify(pets).update(ID, 1, new PetWriteModel("Leo", BIRTH, "cat")); // CHANGED
     }
 
     @Test
@@ -221,7 +224,7 @@ class WebFlowTest {
                 .andExpect(redirectedUrl("/owners/" + ID))
                 .andExpect(flash().attribute("message", "Visit saved successfully"));
 
-        verify(visits).create(ID, 1, new VisitRequest(1, SLOT, "checkup"));
+        verify(visits).create(ID, 1, new VisitWriteModel(1, SLOT, "checkup")); // CHANGED
     }
 
     @Test
@@ -340,8 +343,9 @@ class WebFlowTest {
                 .param("telephone", "0000000099");
     }
 
-    private static OwnerRequest ownerRequest() {
-        return new OwnerRequest("John", "Doe", "Main St. 1", "Madison", "0000000099");
+    // CHANGED: was ownerRequest()
+    private static OwnerWriteModel ownerWriteModel() {
+        return new OwnerWriteModel("John", "Doe", "Main St. 1", "Madison", "0000000099");
     }
 
     private static MockHttpServletRequestBuilder petForm(String path) {
@@ -357,12 +361,14 @@ class WebFlowTest {
                 .authorities(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
-    private static OwnerListView listItem(UUID id) {
-        return new OwnerListView(
+    // CHANGED: type
+    private static OwnerListReadModel listItem(UUID id) {
+        return new OwnerListReadModel(
                 id, "George", "Franklin", "Main St. 1", "Madison", "6085551023", List.of("Leo"));
     }
 
-    private static PageView<OwnerListView> page(OwnerListView... items) {
+    // CHANGED: type
+    private static PageView<OwnerListReadModel> page(OwnerListReadModel... items) {
         return new PageView<>(List.of(items), new PageView.Meta(5, 0, items.length, 1));
     }
 
