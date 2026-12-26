@@ -1,10 +1,11 @@
 package dev.dmitriirussu.petclinic.client.infrastructure;
 
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.OwnerEditView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.OwnerListView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.OwnerView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.PageView;
-import dev.dmitriirussu.petclinic.client.presentation.request.OwnerRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.OwnerEditReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerListReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.page.PageView;
+
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerWriteModel;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
@@ -23,21 +24,31 @@ public class OwnerClient {
 
     private final RestClient restClient;
 
-    public OwnerView find(UUID ownerId) {
+    /** Creates the owner profile of the current user; the id comes from the token. */
+    public void create(OwnerWriteModel in) {
+        restClient.post()
+                .uri(BASE)
+                .body(in)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public void update(UUID ownerId, OwnerWriteModel in) {
+        restClient.put()
+                .uri(BASE + "/{ownerId}", ownerId)
+                .body(in)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public OwnerReadModel find(UUID ownerId) {
         return restClient.get()
                 .uri(BASE + "/{ownerId}", ownerId)
                 .retrieve()
-                .body(OwnerView.class);
+                .body(OwnerReadModel.class);
     }
 
-    public OwnerEditView findEditView(UUID ownerId) {
-        return restClient.get()
-                .uri(BASE + "/{ownerId}/edit", ownerId)
-                .retrieve()
-                .body(OwnerEditView.class);
-    }
-
-    public PageView<OwnerListView> search(@Nullable String lastNamePrefix, int page) {
+    public PageView<OwnerListReadModel> search(@Nullable String lastNamePrefix, int page) {
         return restClient.get()
                 .uri(builder -> builder
                         .path(BASE + "/search")
@@ -46,23 +57,13 @@ public class OwnerClient {
                         .queryParam("page", page)
                         .build())
                 .retrieve()
-                .body(new ParameterizedTypeReference<PageView<OwnerListView>>() {});
+                .body(new ParameterizedTypeReference<PageView<OwnerListReadModel>>() {});
     }
 
-    /** Creates the owner profile of the current user; the id comes from the token. */
-    public void create(OwnerRequest request) {
-        restClient.post()
-                .uri(BASE)
-                .body(request)
+    public OwnerEditReadModel findEditModel(UUID ownerId) {
+        return restClient.get()
+                .uri(BASE + "/{ownerId}/edit", ownerId)
                 .retrieve()
-                .toBodilessEntity();
-    }
-
-    public void update(UUID ownerId, OwnerRequest request) {
-        restClient.put()
-                .uri(BASE + "/{ownerId}", ownerId)
-                .body(request)
-                .retrieve()
-                .toBodilessEntity();
+                .body(OwnerEditReadModel.class);
     }
 }

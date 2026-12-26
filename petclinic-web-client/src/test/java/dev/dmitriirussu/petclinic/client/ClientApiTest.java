@@ -4,9 +4,9 @@ import dev.dmitriirussu.petclinic.client.infrastructure.OwnerClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.PetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VisitClient;
-import dev.dmitriirussu.petclinic.client.presentation.request.OwnerRequest;
-import dev.dmitriirussu.petclinic.client.presentation.request.PetRequest;
-import dev.dmitriirussu.petclinic.client.presentation.request.VisitRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitRequest;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -26,7 +26,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import dev.dmitriirussu.petclinic.client.infrastructure.view.vet.VetView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetView;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 

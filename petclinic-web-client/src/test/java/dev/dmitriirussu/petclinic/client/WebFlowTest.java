@@ -4,12 +4,14 @@ import dev.dmitriirussu.petclinic.client.infrastructure.OwnerClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.PetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VisitClient;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.OwnerEditView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.page.PageView;
 import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.*;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.pet.PetCreateView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.pet.PetEditView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.vet.VetView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.visit.SlotView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.visit.VisitCreateView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.pet.PetCreateView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.pet.PetEditView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.visit.SlotView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.visit.VisitCreateView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,15 +50,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.*;
-import dev.dmitriirussu.petclinic.client.presentation.request.OwnerRequest;
-import dev.dmitriirussu.petclinic.client.presentation.request.PetRequest;
-import dev.dmitriirussu.petclinic.client.presentation.request.VisitRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitRequest;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.containsString;
-
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc

@@ -1,6 +1,6 @@
-@import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.OwnerView
+@import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerReadModel
 
-@param OwnerView owner
+@param OwnerReadModel owner
 @param String message = ""
 @param String ownerPath
 @param String petPath

@@ -1,12 +1,12 @@
 
-@param dev.dmitriirussu.petclinic.client.infrastructure.view.visit.VisitCreateView visitCreateView
-@param dev.dmitriirussu.petclinic.client.infrastructure.view.vet.VetView vet
+@param dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.VisitCreateReadModel createModel
+@param dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetReadModel vet
+@param dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitWriteModel writeModel
 @param String ownerPath
 @param Integer petId
 @param java.time.LocalDate date = null
-@param java.util.List<dev.dmitriirussu.petclinic.client.infrastructure.view.visit.SlotView> slots = java.util.List.of()
+@param java.util.List<dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.SlotCreateReadModel> slots = java.util.List.of()
 @param boolean hasFree = false
-@param dev.dmitriirussu.petclinic.client.presentation.request.VisitRequest visitRequest
 @param java.util.Map<String, String> errors = java.util.Map.of()
 @param String error = ""
 @param boolean admin = false
@@ -33,10 +33,10 @@
         </tr>
         </thead>
         <tr>
-            <td>${visitCreateView.petName()}</td>
-            <td>${visitCreateView.birthDate().toString()}</td>
-            <td>${visitCreateView.type()}</td>
-            <td>${visitCreateView.ownerFirstName()} ${visitCreateView.ownerLastName()}</td>
+            <td>${createModel.petName()}</td>
+            <td>${createModel.birthDate().toString()}</td>
+            <td>${createModel.type()}</td>
+            <td>${createModel.ownerFirstName()} ${createModel.ownerLastName()}</td>
         </tr>
     </table>
 
@@ -86,7 +86,7 @@
                     <label class="col-sm-2 control-label">Description</label>
                     <div class="col-sm-10">
                         <input class="form-control" type="text" name="description"
-                               value="${visitRequest.description()}"/>
+                               value="${writeModel.description()}"/>
                         @if(errors.containsKey("description"))
                             <span class="text-danger">${errors.get("description")}</span>
                         @endif
@@ -111,7 +111,7 @@
             <th>Vet</th>
             <th>Description</th>
         </tr>
-        @for(var visit : visitCreateView.visits())
+        @for(var visit : createModel.visits())
             <tr>
                 <td>${visit.startsAt().toLocalDate().toString()} ${visit.startsAt().toLocalTime().toString()}</td>
                 <td>${visit.vetFirstName()} ${visit.vetLastName()}</td>

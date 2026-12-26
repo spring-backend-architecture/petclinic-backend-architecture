@@ -1,12 +1,12 @@
-package dev.dmitriirussu.petclinic.client.infrastructure.view.visit;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form;
 
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.VisitView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.VisitReadModel;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-public record VisitCreateView(
+public record VisitCreateReadModel(
         Integer petId,
         String petName,
         LocalDate birthDate,
@@ -14,9 +14,9 @@ public record VisitCreateView(
         UUID ownerId,
         String ownerFirstName,
         String ownerLastName,
-        List<VisitView> visits
+        List<VisitReadModel> visits
 ) {
-    public VisitCreateView {
+    public VisitCreateReadModel {
         visits = List.copyOf(visits);
     }
 }

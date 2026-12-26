@@ -1,4 +1,4 @@
-package dev.dmitriirussu.petclinic.client.presentation.request;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.validation;
 
 public final class ValidationPatterns {
 

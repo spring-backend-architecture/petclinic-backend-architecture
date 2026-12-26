@@ -1,4 +1,4 @@
-package dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.page;
 
 import java.util.List;
 

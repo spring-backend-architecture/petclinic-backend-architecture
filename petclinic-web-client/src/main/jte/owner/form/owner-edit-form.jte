@@ -1,7 +1,7 @@
 @import java.util.Map
-@import dev.dmitriirussu.petclinic.client.presentation.request.OwnerRequest
+@import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerWriteModel
 
-@param OwnerRequest ownerRequest
+@param OwnerWriteModel writeModel
 @param String ownerPath
 @param Map<String, String> errors
 @param boolean admin = false
@@ -13,7 +13,7 @@
 
     <form action="${ownerPath}/edit" class="form-horizontal" id="add-owner-form" method="post">
 
-        @template.owner.form.owner-fields(ownerRequest = ownerRequest, errors = errors)
+        @template.owner.form.owner-fields(writeModel = writeModel, errors = errors)
 
         @template.form-buttons(
         submitLabel = "Update Owner",

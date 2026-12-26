@@ -1,10 +1,8 @@
 package dev.dmitriirussu.petclinic.client.presentation;
 
 import dev.dmitriirussu.petclinic.client.infrastructure.OwnerClient;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.OwnerView;
 import dev.dmitriirussu.petclinic.client.presentation.support.FormErrors;
-import dev.dmitriirussu.petclinic.client.presentation.request.OwnerRequest;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.PageView;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.page.PageView;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -14,12 +12,16 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.OwnerListView;
 
 import java.util.Map;
 import java.util.UUID;
 
 import java.security.Principal;
+
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerListReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerWriteModel;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequiredArgsConstructor
@@ -42,12 +44,11 @@ class OwnerController {
 
     @GetMapping("/{ownerId}")
     String findById(@PathVariable UUID ownerId, Principal principal, Model model) {
-        OwnerView owner;
+        OwnerReadModel owner;
         try {
             owner = owners.find(ownerId);
         } catch (HttpClientErrorException.NotFound e) {
             if (ownerId.toString().equals(principal.getName())) {
-                // Current user has no owner profile yet
                 return "redirect:/owners/new";
             }
             throw e;
@@ -65,7 +66,7 @@ class OwnerController {
             Model model
     ) {
         String query = lastName == null ? "" : lastName.strip();
-        PageView<OwnerListView> result = owners.search(query, page);
+        PageView<OwnerListReadModel> result = owners.search(query, page); // CHANGED: type
 
         model.addAttribute("lastName", query);
 
@@ -84,13 +85,13 @@ class OwnerController {
 
     @GetMapping("/new")
     String showCreateForm(Model model) {
-        model.addAttribute("ownerRequest", new OwnerRequest("", "", "", "", ""));
+        model.addAttribute("writeModel", new OwnerWriteModel("", "", "", "", ""));
         return createForm(Map.of(), "", model);
     }
 
     @PostMapping("/new")
     String createOwner(
-            @Valid @ModelAttribute("ownerRequest") OwnerRequest ownerRequest,
+            @Valid @ModelAttribute("writeModel") OwnerWriteModel writeModel,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes
@@ -99,7 +100,7 @@ class OwnerController {
             return createForm(formErrors.of(bindingResult), "", model);
         }
         try {
-            owners.create(ownerRequest);
+            owners.create(writeModel);
         } catch (HttpClientErrorException.Conflict e) {
             return createForm(Map.of(), "Profile already exists", model);
         }
@@ -110,14 +111,14 @@ class OwnerController {
 
     @GetMapping("/{ownerId}/edit")
     String showEditForm(@PathVariable UUID ownerId, Model model) {
-        var view = owners.findEditView(ownerId);
+        var editModel = owners.findEditModel(ownerId);
 
-        model.addAttribute("ownerRequest", new OwnerRequest(
-                view.firstName(),
-                view.lastName(),
-                view.street(),
-                view.city(),
-                view.telephone()
+        model.addAttribute("writeModel", new OwnerWriteModel(
+                editModel.firstName(),
+                editModel.lastName(),
+                editModel.street(),
+                editModel.city(),
+                editModel.telephone()
         ));
         return editForm("/owners/" + ownerId, Map.of(), model);
     }
@@ -125,7 +126,7 @@ class OwnerController {
     @PostMapping("/{ownerId}/edit")
     String updateOwner(
             @PathVariable UUID ownerId,
-            @Valid @ModelAttribute("ownerRequest") OwnerRequest ownerRequest,
+            @Valid @ModelAttribute("writeModel") OwnerWriteModel writeModel,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes
@@ -136,7 +137,7 @@ class OwnerController {
             return editForm(ownerPath, formErrors.of(bindingResult), model);
         }
 
-        owners.update(ownerId, ownerRequest);
+        owners.update(ownerId, writeModel);
 
         redirectAttributes.addFlashAttribute("message", "Owner updated successfully");
         return "redirect:" + ownerPath;

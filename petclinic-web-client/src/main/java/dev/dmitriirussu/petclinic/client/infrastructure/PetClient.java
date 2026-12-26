@@ -1,8 +1,8 @@
 package dev.dmitriirussu.petclinic.client.infrastructure;
 
-import dev.dmitriirussu.petclinic.client.infrastructure.view.pet.PetCreateView;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.pet.PetEditView;
-import dev.dmitriirussu.petclinic.client.presentation.request.PetRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.PetCreateReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.PetEditReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetWriteModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -17,33 +17,33 @@ public class PetClient {
 
     private final RestClient restClient;
 
-    public PetCreateView findCreateView(UUID ownerId) {
+    public void create(UUID ownerId, PetWriteModel writeModel) {
+        restClient.post()
+                .uri(BASE, ownerId)
+                .body(writeModel)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public void update(UUID ownerId, Integer petId, PetWriteModel writeModel) {
+        restClient.put()
+                .uri(BASE + "/{petId}", ownerId, petId)
+                .body(writeModel)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public PetCreateReadModel findCreateModel(UUID ownerId) {
         return restClient.get()
                 .uri(BASE + "/new", ownerId)
                 .retrieve()
-                .body(PetCreateView.class);
+                .body(PetCreateReadModel.class);
     }
 
-    public PetEditView findEditView(UUID ownerId, Integer petId) {
+    public PetEditReadModel findEditModel(UUID ownerId, Integer petId) {
         return restClient.get()
                 .uri(BASE + "/{petId}/edit", ownerId, petId)
                 .retrieve()
-                .body(PetEditView.class);
-    }
-
-    public void create(UUID ownerId, PetRequest request) {
-        restClient.post()
-                .uri(BASE, ownerId)
-                .body(request)
-                .retrieve()
-                .toBodilessEntity();
-    }
-
-    public void update(UUID ownerId, Integer petId, PetRequest request) {
-        restClient.put()
-                .uri(BASE + "/{petId}", ownerId, petId)
-                .body(request)
-                .retrieve()
-                .toBodilessEntity();
+                .body(PetEditReadModel.class);
     }
 }

@@ -1,10 +1,11 @@
-package dev.dmitriirussu.petclinic.client.presentation.request;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel;
 
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.validation.ValidationPatterns;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-public record OwnerRequest(
+public record OwnerWriteModel(
         @NotBlank(message = "{name.required}")
         @Size(min = 2, max = 50, message = "{name.size}")
         @Pattern(regexp = ValidationPatterns.NAME, message = "{name.pattern}")
@@ -27,7 +28,7 @@ public record OwnerRequest(
         @Pattern(regexp = "\\d{10,11}", message = "{telephone.pattern}")
         String telephone
 ) {
-        public OwnerRequest {
+        public OwnerWriteModel {
                 firstName = strip(firstName);
                 lastName = strip(lastName);
                 street = strip(street);

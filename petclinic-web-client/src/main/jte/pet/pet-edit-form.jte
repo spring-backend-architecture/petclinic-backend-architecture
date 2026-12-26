@@ -1,12 +1,11 @@
-
-@import dev.dmitriirussu.petclinic.client.presentation.request.PetRequest
-@import dev.dmitriirussu.petclinic.client.infrastructure.view.pet.PetEditView
+@import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.PetWriteModel
+@import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.PetEditReadModel
 
 @param String ownerPath
 @param String petPath
 @param Integer petId
-@param PetEditView petEditView
-@param PetRequest petRequest
+@param PetEditReadModel editModel
+@param PetWriteModel writeModel
 @param java.util.Map<String, String> errors
 @param String error = ""
 @param boolean admin = false
@@ -25,10 +24,10 @@
           method="post">
 
         @template.pet.pet-fields(
-        ownerFirstName = petEditView.firstName(),
-        ownerLastName = petEditView.lastName(),
-        petTypes = petEditView.types(),
-        petRequest = petRequest,
+        ownerFirstName = editModel.firstName(),
+        ownerLastName = editModel.lastName(),
+        petTypes = editModel.types(),
+        writeModel = writeModel,
         errors = errors
         )
 

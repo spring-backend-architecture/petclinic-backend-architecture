@@ -1,7 +1,7 @@
 package dev.dmitriirussu.petclinic.client.infrastructure;
 
-import dev.dmitriirussu.petclinic.client.infrastructure.view.visit.VisitCreateView;
-import dev.dmitriirussu.petclinic.client.presentation.request.VisitRequest;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitWriteModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.VisitCreateReadModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -16,18 +16,18 @@ public class VisitClient {
 
     private final RestClient restClient;
 
-    public VisitCreateView findCreateView(UUID ownerId, Integer petId) {
+    public void create(UUID ownerId, Integer petId, VisitWriteModel writeModel) {
+        restClient.post()
+                .uri(BASE, ownerId, petId)
+                .body(writeModel)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public VisitCreateReadModel findCreateModel(UUID ownerId, Integer petId) {
         return restClient.get()
                 .uri(BASE + "/new", ownerId, petId)
                 .retrieve()
-                .body(VisitCreateView.class);
-    }
-
-    public void create(UUID ownerId, Integer petId, VisitRequest request) {
-        restClient.post()
-                .uri(BASE, ownerId, petId)
-                .body(request)
-                .retrieve()
-                .toBodilessEntity();
+                .body(VisitCreateReadModel.class);
     }
 }

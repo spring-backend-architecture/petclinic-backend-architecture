@@ -1,13 +1,13 @@
-package dev.dmitriirussu.petclinic.client.infrastructure.view.pet;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form;
 
 import java.util.List;
 
-public record PetCreateView(
+public record PetCreateReadModel(
         String firstName,
         String lastName,
         List<String> types
 ) {
-    public PetCreateView {
+    public PetCreateReadModel {
         types = List.copyOf(types);
     }
 }

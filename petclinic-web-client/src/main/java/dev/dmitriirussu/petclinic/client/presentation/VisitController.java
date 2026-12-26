@@ -1,10 +1,10 @@
 package dev.dmitriirussu.petclinic.client.presentation;
 
+import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form.SlotCreateReadModel;
+import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.VisitWriteModel;
 import dev.dmitriirussu.petclinic.client.presentation.support.FormErrors;
 import dev.dmitriirussu.petclinic.client.infrastructure.VetClient;
 import dev.dmitriirussu.petclinic.client.infrastructure.VisitClient;
-import dev.dmitriirussu.petclinic.client.infrastructure.view.visit.SlotView;
-import dev.dmitriirussu.petclinic.client.presentation.request.VisitRequest;
 import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,8 +26,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
-import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequiredArgsConstructor
@@ -61,33 +59,40 @@ class VisitController {
             LocalDate date,
             Model model
     ) {
-        return createForm(ownerId, petId, vetId, date,
-                new VisitRequest(vetId, null, ""), Map.of(), "", model);
+        return createForm(
+                ownerId, petId, vetId, date,
+                new VisitWriteModel(vetId, null, ""),
+                Map.of(), "", model
+        );
     }
 
     @PostMapping
     String createVisit(
             @PathVariable UUID ownerId,
             @PathVariable Integer petId,
-            @Valid @ModelAttribute("visitRequest") VisitRequest request,
+            @Valid @ModelAttribute("writeModel") VisitWriteModel writeModel,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes
     ) {
-        if (request.vetId() == null) {
+        if (writeModel.vetId() == null) {
             return "redirect:/owners/" + ownerId + "/pets/" + petId + "/visits/vets";
         }
-        LocalDate date = request.startsAt() == null ? null : request.startsAt().toLocalDate();
+        LocalDate date = writeModel.startsAt() == null ? null : writeModel.startsAt().toLocalDate();
 
         if (bindingResult.hasErrors()) {
-            return createForm(ownerId, petId, request.vetId(), date, request,
-                    formErrors.of(bindingResult), "", model);
+            return createForm(
+                    ownerId, petId, writeModel.vetId(), date, writeModel,
+                    formErrors.of(bindingResult), "", model
+            );
         }
         try {
-            visits.create(ownerId, petId, request);
+            visits.create(ownerId, petId, writeModel);
         } catch (HttpClientErrorException.Conflict e) {
-            return createForm(ownerId, petId, request.vetId(), date, request,
-                    Map.of(), "This time is already taken, choose another", model);
+            return createForm(
+                    ownerId, petId, writeModel.vetId(), date, writeModel,
+                    Map.of(), "This time is already taken, choose another", model
+            );
         }
 
         redirectAttributes.addFlashAttribute("message", "Visit saved successfully");
@@ -99,21 +104,21 @@ class VisitController {
             Integer petId,
             Integer vetId,
             @Nullable LocalDate date,
-            VisitRequest request,
+            VisitWriteModel writeModel,
             Map<String, String> errors,
             String error,
             Model model
     ) {
-        List<SlotView> slots = date == null ? List.of() : vets.findSlots(vetId, date);
+        List<SlotCreateReadModel> slots = date == null ? List.of() : vets.findSlots(vetId, date);
 
         model.addAttribute("ownerPath", "/owners/" + ownerId);
         model.addAttribute("petId", petId);
-        model.addAttribute("visitCreateView", visits.findCreateView(ownerId, petId));
+        model.addAttribute("createModel", visits.findCreateModel(ownerId, petId));
         model.addAttribute("vet", vets.findById(vetId));
-        model.addAttribute("visitRequest", request);
+        model.addAttribute("writeModel", writeModel);
         model.addAttribute("date", date);
         model.addAttribute("slots", slots);
-        model.addAttribute("hasFree", slots.stream().anyMatch(SlotView::free));
+        model.addAttribute("hasFree", slots.stream().anyMatch(SlotCreateReadModel::free));
         model.addAttribute("errors", errors);
         model.addAttribute("error", error);
         return "visit/visit-create-form";

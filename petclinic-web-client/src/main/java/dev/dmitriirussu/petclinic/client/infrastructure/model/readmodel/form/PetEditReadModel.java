@@ -1,9 +1,9 @@
-package dev.dmitriirussu.petclinic.client.infrastructure.view.pet;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public record PetEditView(
+public record PetEditReadModel(
         String name,
         LocalDate birthDate,
         String type,
@@ -11,7 +11,7 @@ public record PetEditView(
         String lastName,
         List<String> types
 ) {
-    public PetEditView {
+    public PetEditReadModel {
         types = List.copyOf(types);
     }
 }

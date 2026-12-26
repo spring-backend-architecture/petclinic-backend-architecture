@@ -1,6 +1,6 @@
-package dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.form;
 
-public record OwnerEditView(
+public record OwnerEditReadModel(
         String firstName,
         String lastName,
         String street,

@@ -1,9 +1,9 @@
 @import java.net.URLEncoder
 @import java.nio.charset.StandardCharsets
-@import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.PageView
-@import dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph.OwnerListView
+@import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.page.PageView
+@import dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph.OwnerListReadModel
 
-@param PageView<OwnerListView> result
+@param PageView<OwnerListReadModel> result
 @param int currentPage
 @param String lastName
 @param boolean admin = false

@@ -1,7 +1,7 @@
 @import java.util.Map
-@import dev.dmitriirussu.petclinic.client.presentation.request.OwnerRequest
+@import dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel.OwnerWriteModel
 
-@param OwnerRequest ownerRequest
+@param OwnerWriteModel writeModel
 @param Map<String, String> errors
 
 <div class="form-group has-feedback">
@@ -12,7 +12,7 @@
             <input class="form-control"
                    type="text"
                    name="firstName"
-                   value="${ownerRequest.firstName()}"/>
+                   value="${writeModel.firstName()}"/>
 
             @if(errors.containsKey("firstName"))
                 <span class="text-danger">${errors.get("firstName")}</span>
@@ -26,7 +26,7 @@
             <input class="form-control"
                    type="text"
                    name="lastName"
-                   value="${ownerRequest.lastName()}"/>
+                   value="${writeModel.lastName()}"/>
 
             @if(errors.containsKey("lastName"))
                 <span class="text-danger">${errors.get("lastName")}</span>
@@ -40,7 +40,7 @@
             <input class="form-control"
                    type="text"
                    name="street"
-                   value="${ownerRequest.street()}"/>
+                   value="${writeModel.street()}"/>
 
             @if(errors.containsKey("street"))
                 <span class="text-danger">${errors.get("street")}</span>
@@ -54,7 +54,7 @@
             <input class="form-control"
                    type="text"
                    name="city"
-                   value="${ownerRequest.city()}"/>
+                   value="${writeModel.city()}"/>
 
             @if(errors.containsKey("city"))
                 <span class="text-danger">${errors.get("city")}</span>
@@ -68,7 +68,7 @@
             <input class="form-control"
                    type="text"
                    name="telephone"
-                   value="${ownerRequest.telephone()}"/>
+                   value="${writeModel.telephone()}"/>
 
             @if(errors.containsKey("telephone"))
                 <span class="text-danger">${errors.get("telephone")}</span>

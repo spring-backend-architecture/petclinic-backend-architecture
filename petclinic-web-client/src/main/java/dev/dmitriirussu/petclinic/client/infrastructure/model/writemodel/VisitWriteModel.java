@@ -1,12 +1,11 @@
-package dev.dmitriirussu.petclinic.client.presentation.request;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.writemodel;
 
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
-public record VisitRequest(
+public record VisitWriteModel(
         @NotNull(message = "{vet.required}")
         Integer vetId,
 
@@ -19,7 +18,7 @@ public record VisitRequest(
         @Size(max = 255, message = "{description.size}")
         String description
 ) {
-        public VisitRequest {
+        public VisitWriteModel {
                 description = description == null ? null : description.strip();
         }
 }

@@ -1,4 +1,4 @@
-@param java.util.List<dev.dmitriirussu.petclinic.client.infrastructure.view.vet.VetView> vets
+@param java.util.List<dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.vet.VetReadModel> vets
 @param String ownerPath
 @param Integer petId
 @param boolean admin = false

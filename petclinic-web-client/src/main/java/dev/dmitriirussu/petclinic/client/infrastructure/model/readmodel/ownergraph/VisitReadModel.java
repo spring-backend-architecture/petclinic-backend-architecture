@@ -1,8 +1,8 @@
-package dev.dmitriirussu.petclinic.client.infrastructure.view.ownergraph;
+package dev.dmitriirussu.petclinic.client.infrastructure.model.readmodel.ownergraph;
 
 import java.time.LocalDateTime;
 
-public record VisitView(
+public record VisitReadModel(
         Integer id,
         LocalDateTime startsAt,
         String description,
